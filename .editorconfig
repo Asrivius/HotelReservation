@@ -1,0 +1,21 @@
+root = true
+
+# Tüm dosyalar: UTF-8, 4 boşluk girinti, dosya sonunda boş satır
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# C# dosyaları BOM'lu UTF-8: Türkçe karakterler her Visual Studio'da doğru görünsün
+[*.cs]
+charset = utf-8-bom
+csharp_style_namespace_declarations = file_scoped:suggestion
+csharp_prefer_braces = true:warning
+
+[*.{csproj,sln,xml,resx}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false

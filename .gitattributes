@@ -1,0 +1,15 @@
+# Satır sonlarını Git yönetsin (Windows'ta CRLF, depoda LF)
+* text=auto
+
+# C# ve proje dosyaları her zaman CRLF: VS tasarımcısı karışık satır sonlu dosyayı baştan yazmasın
+*.cs text eol=crlf
+*.csproj text eol=crlf
+*.sln text eol=crlf
+*.resx text eol=crlf
+
+# İkili dosyalar: Git dokunmasın
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.ico binary
+*.zip binary

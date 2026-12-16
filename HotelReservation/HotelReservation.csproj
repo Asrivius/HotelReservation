@@ -1,0 +1,77 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Visual Studio formu tanısın ve tasarımcıda açsın -->
+    <Compile Update="Forms\frmMain.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\frmConnection.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\frmRooms.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\frmRoomEdit.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\frmRoomTypes.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\frmRoomTypeEdit.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\frmGuests.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\frmGuestEdit.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\frmReservations.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\frmReservationEdit.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\frmServices.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\frmServiceEdit.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\frmReservationServices.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\frmInvoiceCreate.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\frmInvoices.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\frmReports.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\frmAbout.cs">
+      <SubType>Form</SubType>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Oda fotoğrafları çıktı klasörüne kopyalanır; seed verisi bunları oradan okuyacak -->
+    <None Update="Resources\Rooms\*.jpg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

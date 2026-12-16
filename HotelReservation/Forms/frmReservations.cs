@@ -87,7 +87,7 @@ public partial class frmReservations : Form
     {
         var item = GetSelectedItem();
         var hasSelection = item != null;
-        var canInvoice = item != null && item.CanInvoice; // Kuralı Manager belirler, form sadece sonucu okur
+        var canInvoice = item != null && item.CanInvoice; // CanInvoice sorguda hesaplanır, form sadece okur; asıl kontrol fatura kesilirken InvoiceManager'da
         btnEdit.Enabled = hasSelection;
         btnDelete.Enabled = hasSelection;
         mnuEditItem.Enabled = hasSelection;

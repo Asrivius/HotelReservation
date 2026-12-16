@@ -29,7 +29,8 @@ static class Program
     }
 
     // Veritabanını oluşturur ve örnek veriyi yükler; başarısızsa nedenini gösterir.
-    // Açılış kodu olduğu için Data katmanını ve Forms'u doğrudan çağırır (formlar Data'yı çağırmaz)
+    // Açılış kodu olduğu için Data katmanını ve Forms'u doğrudan çağırır. Formlar sorgu için Data'yı çağırmaz;
+    // sadece frmConnection ve frmMain sunucu adı için ConnectionSettings'i okur
     private static bool TryInitializeDatabase()
     {
         try

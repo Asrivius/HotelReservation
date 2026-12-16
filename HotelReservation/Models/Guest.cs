@@ -26,7 +26,7 @@ public class Guest : BaseEntity
     public DateTime? BirthDate { get; set; } // Opsiyonel
 
     [NotMapped]
-    public string FullName => $"{FirstName} {LastName}"; // ComboBox'ta gösterim için
+    public string FullName => $"{FirstName} {LastName}"; // Pencere başlıkları ve mesajlarda gösterim için
 
     public ICollection<Reservation> Reservations { get; set; } = new List<Reservation>(); // 1:N
 }

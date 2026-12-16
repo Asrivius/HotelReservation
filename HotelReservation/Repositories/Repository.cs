@@ -9,7 +9,8 @@ using Microsoft.EntityFrameworkCore;
 namespace HotelReservation.Repositories;
 
 // Tüm tablolar için ortak CRUD işlemleri (6_Jenerik + 11_CRUD); her işlem kendi kısa ömürlü context'ini açar.
-// Kural: Update'e giden nesne GetById ile alınmış olmalı (ilişkileri yüklenmemiş). İlişkiler yüklüyse EF Core onları da güncellemeye çalışır.
+// Kural: Update'e giden nesnenin ilişkileri yüklenmemiş olmalı: ya GetById ile alınır ya da formda kontrollerden yeni kurulur.
+// İlişkiler yüklüyse EF Core onları da güncellemeye çalışır.
 public class Repository<T> : IRepository<T> where T : BaseEntity
 {
     // Tablodaki tüm kayıtlar; virtual → özel repository ezebilir: RoomTypeRepository ada göre sıralar (5_Çok Biçimlilik)

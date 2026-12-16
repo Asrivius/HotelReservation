@@ -24,7 +24,7 @@ public class ReportRepository : IReportRepository
     // LEFT JOIN Invoices AS f ON r.Id = f.ReservationId
     // WHERE @roomTypeId = 0 OR o.RoomTypeId = @roomTypeId
     // GROUP BY o.RoomNumber, t.Name
-    // ORDER BY o.RoomNumber;
+    // ORDER BY LEN(o.RoomNumber), o.RoomNumber;
     public async Task<List<RoomRevenueReportItem>> GetRoomRevenueAsync(DateTime start, DateTime end, int roomTypeId)
     {
         using var context = new AppDbContext();
@@ -53,7 +53,7 @@ public class ReportRepository : IReportRepository
                       from reservation in reservationMatches.DefaultIfEmpty()                  // LEFT JOIN: eşleşme yoksa null
                       join invoice in context.Invoices on reservation!.Id equals invoice.ReservationId into invoiceMatches
                       from invoice in invoiceMatches.DefaultIfEmpty()                          // LEFT JOIN
-                      orderby room.RoomNumber
+                      orderby room.RoomNumber.Length, room.RoomNumber // Odalar listesiyle aynı sıra: önce uzunluk, sonra numara
                       select new RoomRevenueRow
                       {
                           RoomNumber = room.RoomNumber,

@@ -88,7 +88,7 @@ public partial class frmReservationEdit : Form
     // Misafir listesini doldurur; "Yeni…" ile misafir eklenince tekrar çağrılır
     private void FillGuests()
     {
-        cmbGuest.DisplayMember = "FullName";
+        cmbGuest.DisplayMember = "DisplayText";
         cmbGuest.ValueMember = "Id";
         cmbGuest.DataSource = _guestManager.GetGuestList(string.Empty);
     }

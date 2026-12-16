@@ -6,9 +6,10 @@ namespace HotelReservation.Models;
 public class GuestListItem
 {
     public int Id { get; set; }
-    public string FullName { get; set; } = string.Empty;       // Rezervasyon formundaki ComboBox da bunu gösterir
+    public string FullName { get; set; } = string.Empty;       // Grid'deki Ad Soyad sütunu; silme onayında da gösterilir
     public string IdentityNumber { get; set; } = string.Empty;
     public string Phone { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;          // Boşsa "-"
     public string BirthDateText { get; set; } = string.Empty;  // gg.aa.yyyy; boşsa "-"
+    public string DisplayText => $"{FullName} — {Phone}";      // ComboBox'ta görünen metin; adaş misafirler telefondan ayırt edilsin
 }

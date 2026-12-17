@@ -143,7 +143,7 @@ public class ReportRepository : IReportRepository
     // INNER JOIN Rooms AS o ON r.RoomId = o.Id
     // WHERE f.IssueDate >= @start AND f.IssueDate < DATEADD(DAY, 1, @end)
     //   AND (@isPaid IS NULL OR f.IsPaid = @isPaid)
-    // ORDER BY f.IssueDate DESC;
+    // ORDER BY f.IssueDate DESC, f.InvoiceNumber DESC;
     public async Task<List<InvoiceListItem>> GetInvoicesAsync(DateTime start, DateTime end, bool? isPaid)
     {
         using var context = new AppDbContext();
@@ -151,7 +151,7 @@ public class ReportRepository : IReportRepository
                     join reservation in context.Reservations on invoice.ReservationId equals reservation.Id
                     join guest in context.Guests on reservation.GuestId equals guest.Id
                     join room in context.Rooms on reservation.RoomId equals room.Id
-                    orderby invoice.IssueDate descending
+                    orderby invoice.IssueDate descending, invoice.InvoiceNumber descending // Aynı gün kesilenlerde son numara üstte
                     select new InvoiceListItem
                     {
                         Id = invoice.Id,
@@ -176,7 +176,8 @@ public class ReportRepository : IReportRepository
     // FROM (VALUES (CAST(@start AS DATE)), (DATEADD(DAY, 1, CAST(@start AS DATE)))) AS d(DayDate)
     // CROSS JOIN Rooms AS o
     // LEFT JOIN Reservations AS r ON o.Id = r.RoomId AND r.Status <> 5
-    //      AND r.CheckInDate <= d.DayDate AND d.DayDate < r.CheckOutDate
+    //      AND r.CheckInDate <= d.DayDate
+    //      AND (d.DayDate < r.CheckOutDate OR (r.Status = 3 AND d.DayDate <= CAST(GETDATE() AS DATE)))
     //      AND (r.Status <> 4 OR d.DayDate < CAST(GETDATE() AS DATE))
     // GROUP BY d.DayDate
     // ORDER BY d.DayDate;
@@ -278,7 +279,8 @@ public class ReportRepository : IReportRepository
         return days;
     }
 
-    // Rapor günlerinden en az birine değen, iptal edilmemiş rezervasyonlar
+    // Rapor günlerinden en az birine değen, iptal edilmemiş rezervasyonlar.
+    // Konaklıyor olanlar çıkış tarihi geçse de gelir: misafir hâlâ odada
     private static async Task<List<Reservation>> GetActiveReservationsAsync(AppDbContext context, DateTime start, int dayCount)
     {
         var firstDay = start.Date;
@@ -286,16 +288,19 @@ public class ReportRepository : IReportRepository
         return await context.Reservations
             .AsNoTracking()
             .Where(reservation => reservation.Status != ReservationStatus.Cancelled
-                && reservation.CheckInDate < dayAfterEnd && reservation.CheckOutDate > firstDay)
+                && reservation.CheckInDate < dayAfterEnd
+                && (reservation.CheckOutDate > firstDay || reservation.Status == ReservationStatus.CheckedIn))
             .ToListAsync();
     }
 
     // Oda o gün dolu mu? Çıkış günü dolu sayılmaz (DateRange.Overlaps ile aynı mantık).
-    // Çıkış yapmış misafir bugün ve sonrası için odayı tutmaz (erken çıkış); geçmiş günler dolu kalır
+    // Çıkış yapmış misafir bugün ve sonrası için odayı tutmaz (erken çıkış); geçmiş günler dolu kalır.
+    // Çıkış tarihi geçtiği hâlde Konaklıyor olan misafir odayı bugün dahil doldurur
     private static bool IsRoomOccupied(List<Reservation> reservations, int roomId, DateTime day)
     {
         return reservations.Any(reservation => reservation.RoomId == roomId
-            && reservation.CheckInDate <= day && day < reservation.CheckOutDate
+            && reservation.CheckInDate <= day
+            && (day < reservation.CheckOutDate || (reservation.Status == ReservationStatus.CheckedIn && day <= DateTime.Today))
             && (reservation.Status != ReservationStatus.CheckedOut || day < DateTime.Today));
     }
 

@@ -117,6 +117,11 @@ public class ReservationManager
         return CalculateRoomTotal(reservation.RoomId, reservation.CheckInDate, reservation.CheckOutDate, reservation.GuestCount);
     }
 
+    // Çıkış yapan misafir planlanandan erken mi ayrıldı? Tek gecelik kayıt daha kısaltılamaz, o yüzden erken sayılmaz.
+    // Fatura planlanan gecelerin tamamını kapsar; fatura ekranı kesmeden önce bunu sorar
+    public static bool IsEarlyCheckOut(Reservation reservation)
+        => reservation.Stay.Nights > 1 && reservation.CheckOutDate.Date > DateTime.Today;
+
     // Seçim alanları, tarih aralığı ve gece sınırı kontrolü
     private static void ValidateReservation(Reservation reservation)
     {
@@ -180,6 +185,10 @@ public class ReservationManager
     private void EnsureRoomAvailableForChanges(Reservation existing, Reservation reservation)
     {
         bool roomChanged = existing.RoomId != reservation.RoomId;
+        if (roomChanged && reservation.Status == ReservationStatus.CheckedOut) // Hiç kalınmayan oda Temizlikte olur, kalınan oda atlanırdı
+        {
+            throw new BusinessRuleException("Çıkış yapan misafirin odası değiştirilemez. Önce durum 'Konaklıyor' iken odayı değiştirip kaydedin.");
+        }
         bool statusChanged = existing.Status != reservation.Status;
         bool datesChanged = existing.CheckInDate.Date != reservation.CheckInDate.Date
             || existing.CheckOutDate.Date != reservation.CheckOutDate.Date;
@@ -257,10 +266,10 @@ public class ReservationManager
         bool wasStaying = existing.Status == ReservationStatus.CheckedIn;
         var newRoomStatus = GetRoomStatusFor(reservation.Status);
 
-        // Misafir başka odaya taşındı veya giriş geri alındı → eski oda boşalır
+        // Giriş geri alındı → oda hiç kullanılmadı, Müsait. Misafir başka odaya taşındı → kalınan oda Temizlikte
         if (wasStaying && (roomChanged || newRoomStatus == null))
         {
-            ReleaseRoomIfOccupied(existing.RoomId);
+            ReleaseRoomIfOccupied(existing.RoomId, newRoomStatus == null ? RoomStatus.Available : RoomStatus.Cleaning);
         }
         // Yeni giriş, çıkış veya konaklarken oda değişimi → güncel oda yeni durumunu alır
         if (newRoomStatus.HasValue && (statusChanged || (wasStaying && roomChanged)))
@@ -269,13 +278,13 @@ public class ReservationManager
         }
     }
 
-    // Boşalan odayı Müsait yapar, ama sadece oda hâlâ Dolu ise.
+    // Boşalan odaya yeni durumunu verir, ama sadece oda hâlâ Dolu ise.
     // Oda elle Bakımda/Temizlikte yapıldıysa o karar korunur
-    private void ReleaseRoomIfOccupied(int roomId)
+    private void ReleaseRoomIfOccupied(int roomId, RoomStatus newStatus)
     {
         if (GetRoomOrThrow(roomId).Status == RoomStatus.Occupied)
         {
-            _roomRepository.UpdateStatus(roomId, RoomStatus.Available);
+            _roomRepository.UpdateStatus(roomId, newStatus);
         }
     }
 
@@ -303,12 +312,20 @@ public class ReservationManager
         }
         foreach (var other in _reservationRepository.GetActiveByRoom(reservation.RoomId, reservation.Id))
         {
+            if (IsOverdue(other) && reservation.Stay.Overlaps(new DateRange(DateTime.Today, DateTime.Today.AddDays(1))))
+            {
+                throw new BusinessRuleException("Bu odada çıkış tarihi geçmiş ama çıkışı yapılmamış bir misafir var. Önce onun çıkışını yapın.");
+            }
             if (reservation.Stay.Overlaps(other.Stay))
             {
                 throw new BusinessRuleException($"Bu oda {other.Stay} tarihlerinde dolu.");
             }
         }
     }
+
+    // Çıkış tarihi geçtiği hâlde misafir hâlâ içeride mi? Öyleyse oda kâğıt üzerinde boş görünse de bugün doludur
+    private static bool IsOverdue(Reservation reservation)
+        => reservation.Status == ReservationStatus.CheckedIn && reservation.CheckOutDate.Date < DateTime.Today;
 
     // Faturası kesilmiş rezervasyonda sadece not değişebilir: misafir, oda, tarih, kişi sayısı veya durum değişirse
     // fatura gerçeği yansıtmazdı

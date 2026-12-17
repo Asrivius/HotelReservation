@@ -126,11 +126,15 @@ public class GuestManager
         }
     }
 
-    // Boşluk yok, başta olmayan tek bir @ var, @'den sonra nokta var ve nokta sonda değil
+    // Boşluk, virgül ve yan yana iki nokta yok; başta olmayan tek bir @ var, @'den sonra nokta var ve nokta sonda değil
     private static bool IsEmailFormatValid(string email)
     {
         int atIndex = email.IndexOf('@');
-        if (email.Contains(' ') || atIndex <= 0 || atIndex != email.LastIndexOf('@')) // İlk ve son @ aynı yerdeyse tek @ vardır
+        if (email.Contains(' ') || email.Contains(',') || email.Contains(".."))
+        {
+            return false;
+        }
+        if (atIndex <= 0 || atIndex != email.LastIndexOf('@')) // İlk ve son @ aynı yerdeyse tek @ vardır
         {
             return false;
         }

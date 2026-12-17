@@ -14,6 +14,7 @@ public partial class frmInvoiceCreate : Form
     private readonly InvoiceManager _invoiceManager = new InvoiceManager();
     private readonly ReservationManager _reservationManager = new ReservationManager();
     private readonly int _reservationId;
+    private bool _isEarlyCheckOut; // Misafir planlanandan erken mi çıktı? Pencere açılırken belirlenir
 
     // Rezervasyonun Id'si constructor ile gelir (4_Wnd Yöntem 1)
     public frmInvoiceCreate(int reservationId)
@@ -53,7 +54,8 @@ public partial class frmInvoiceCreate : Form
         }
         lblGuest.Text = $"Misafir: {reservation.Guest.FullName}";
         lblRoom.Text = $"Oda: {reservation.Room.RoomNumber} — {reservation.Room.RoomType.Name}";
-        lblStay.Text = $"Konaklama: {reservation.Stay}"; // DateRange.ToString() çağrılır
+        lblStay.Text = $"Konaklama: {reservation.Stay} ({reservation.Stay.Nights} gece)"; // DateRange.ToString() çağrılır
+        _isEarlyCheckOut = ReservationManager.IsEarlyCheckOut(reservation);
     }
 
     // Önizleme faturasının tutarlarını yazar
@@ -66,9 +68,24 @@ public partial class frmInvoiceCreate : Form
         lblGrandTotal.Text = invoice.GrandTotal.ToCurrency();     // Invoice.CalculateTotal() sonucu (IPriceCalculable)
     }
 
+    // Misafir erken çıktıysa fatura planlanan bütün geceleri kapsar ve geri alınamaz; bu yüzden önce sorulur
+    private bool ConfirmEarlyCheckOut()
+    {
+        if (!_isEarlyCheckOut)
+        {
+            return true;
+        }
+        return MessageHelper.Confirm("Misafir planlanan çıkış tarihinden önce ayrıldı, ama fatura planlanan gecelerin tamamını kapsıyor. Böyle kesilsin mi?\n\n"
+            + "Sadece kalınan geceler faturalanacaksa Hayır deyip önce rezervasyonun çıkış tarihini düzeltin.");
+    }
+
     // Faturayı seçilen ödeme yöntemiyle keser; hata olursa pencere açık kalır
     private void btnCreate_Click(object sender, EventArgs e)
     {
+        if (!ConfirmEarlyCheckOut())
+        {
+            return;
+        }
         try
         {
             var paymentMethod = ((ComboItem<PaymentMethod>)cmbPaymentMethod.SelectedItem!).Value;

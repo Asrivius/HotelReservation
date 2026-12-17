@@ -131,7 +131,8 @@ public class ServiceManager
     }
 
     // Hizmet satırda varsa adedini artırır, yoksa satış anındaki fiyatla yeni satır açar.
-    // Toplam adet (mevcut + yeni) MaxQuantity'yi geçemez
+    // Toplam adet (mevcut + yeni) MaxQuantity'yi geçemez.
+    // Hizmetin fiyatı arada değişse de satırın fiyatı değişmez: aynı konaklamada ilk satış fiyatı geçerlidir
     private void AddOrIncreaseLine(int reservationId, Service service, int quantity)
     {
         var existingLine = _reservationRepository.GetServiceLine(reservationId, service.Id);

@@ -18,6 +18,7 @@ public class InvoiceRepository : Repository<Invoice>, IInvoiceRepository
         using var context = new AppDbContext();
         return FilterInvoices(context, onlyUnpaid)
             .OrderByDescending(invoice => invoice.IssueDate)
+            .ThenByDescending(invoice => invoice.InvoiceNumber) // Aynı gün kesilenlerde son numara üstte
             .Select(invoice => new InvoiceListItem
             {
                 Id = invoice.Id,

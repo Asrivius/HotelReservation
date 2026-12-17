@@ -25,6 +25,10 @@ public class Reservation : BaseEntity
     [NotMapped]
     public DateRange Stay => new(CheckInDate, CheckOutDate); // Tarih hesapları için struct
 
+    // Çıkış tarihi geçtiği hâlde misafir hâlâ içeride mi? Çakışma kontrolü ve doluluk raporu aynı tanımı kullanır
+    [NotMapped]
+    public bool IsOverdue => Status == ReservationStatus.CheckedIn && CheckOutDate.Date < DateTime.Today;
+
     public ICollection<ReservationService> ReservationServices { get; set; } = new List<ReservationService>(); // 1:N
 
     public Invoice? Invoice { get; set; } // 1:1 (opsiyonel) — fatura henüz kesilmemiş olabilir; FK Invoice tarafında

@@ -177,7 +177,8 @@ public class ReportRepository : IReportRepository
     // CROSS JOIN Rooms AS o
     // LEFT JOIN Reservations AS r ON o.Id = r.RoomId AND r.Status <> 5
     //      AND r.CheckInDate <= d.DayDate
-    //      AND (d.DayDate < r.CheckOutDate OR (r.Status = 3 AND d.DayDate <= CAST(GETDATE() AS DATE)))
+    //      AND (d.DayDate < r.CheckOutDate
+    //           OR (r.Status = 3 AND r.CheckOutDate < CAST(GETDATE() AS DATE) AND d.DayDate <= CAST(GETDATE() AS DATE)))
     //      AND (r.Status <> 4 OR d.DayDate < CAST(GETDATE() AS DATE))
     // GROUP BY d.DayDate
     // ORDER BY d.DayDate;
@@ -295,12 +296,12 @@ public class ReportRepository : IReportRepository
 
     // Oda o gün dolu mu? Çıkış günü dolu sayılmaz (DateRange.Overlaps ile aynı mantık).
     // Çıkış yapmış misafir bugün ve sonrası için odayı tutmaz (erken çıkış); geçmiş günler dolu kalır.
-    // Çıkış tarihi geçtiği hâlde Konaklıyor olan misafir odayı bugün dahil doldurur
+    // Çıkış tarihi geçtiği hâlde Konaklıyor olan misafir (IsOverdue) odayı bugün dahil doldurur
     private static bool IsRoomOccupied(List<Reservation> reservations, int roomId, DateTime day)
     {
         return reservations.Any(reservation => reservation.RoomId == roomId
             && reservation.CheckInDate <= day
-            && (day < reservation.CheckOutDate || (reservation.Status == ReservationStatus.CheckedIn && day <= DateTime.Today))
+            && (day < reservation.CheckOutDate || (reservation.IsOverdue && day <= DateTime.Today))
             && (reservation.Status != ReservationStatus.CheckedOut || day < DateTime.Today));
     }
 

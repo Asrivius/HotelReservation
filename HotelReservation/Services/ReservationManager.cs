@@ -312,7 +312,7 @@ public class ReservationManager
         }
         foreach (var other in _reservationRepository.GetActiveByRoom(reservation.RoomId, reservation.Id))
         {
-            if (IsOverdue(other) && reservation.Stay.Overlaps(new DateRange(DateTime.Today, DateTime.Today.AddDays(1))))
+            if (other.IsOverdue && reservation.Stay.Overlaps(new DateRange(DateTime.Today, DateTime.Today.AddDays(1))))
             {
                 throw new BusinessRuleException("Bu odada çıkış tarihi geçmiş ama çıkışı yapılmamış bir misafir var. Önce onun çıkışını yapın.");
             }
@@ -322,10 +322,6 @@ public class ReservationManager
             }
         }
     }
-
-    // Çıkış tarihi geçtiği hâlde misafir hâlâ içeride mi? Öyleyse oda kâğıt üzerinde boş görünse de bugün doludur
-    private static bool IsOverdue(Reservation reservation)
-        => reservation.Status == ReservationStatus.CheckedIn && reservation.CheckOutDate.Date < DateTime.Today;
 
     // Faturası kesilmiş rezervasyonda sadece not değişebilir: misafir, oda, tarih, kişi sayısı veya durum değişirse
     // fatura gerçeği yansıtmazdı
